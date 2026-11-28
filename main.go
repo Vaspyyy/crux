@@ -206,7 +206,7 @@ func run(args []string) int {
 	digest.GoModule, digest.GoModuleDir = goModule(cwd)
 	digest.CargoNoFailFast = cargoNoFailFast(argv)
 	r := digest.Digest(lines, res.Exit)
-	rr := render.Run{Argv: argv, Exit: res.Exit, Signal: res.Signal, Duration: res.Duration, LogPath: logPath, Lines: lines}
+	rr := render.Run{Argv: argv, Exit: res.Exit, Signal: res.Signal, Duration: res.Duration, LogPath: logPath, Lines: lines, Warn: tmpWarning("/tmp")}
 	info, st := ctx.wait()
 	resolver := refs.New(cwd)
 	resolver.SetRepo(info)
