@@ -11,8 +11,10 @@ func TestTmpLine(t *testing.T) {
 	}{
 		{blocks, 2 * gib / bs, "warning: /tmp 94% full, 2.0 GB free (tmpfs, so it uses RAM); delete temporary files"},
 		{blocks, 4 * gib / bs, ""},
-		{1000, 96, ""}, // 90.4 % prints as 90 %: no warning
-		{1000, 94, "warning: /tmp 91% full, 0 MB free (tmpfs, so it uses RAM); delete temporary files"},
+		{1000, 96, "warning: /tmp 90.4% full, 384 KB free (tmpfs, so it uses RAM); delete temporary files"},
+		{1000, 94, "warning: /tmp 91% full, 376 KB free (tmpfs, so it uses RAM); delete temporary files"},
+		{10000, 999, "warning: /tmp 90.1% full, 3 MB free (tmpfs, so it uses RAM); delete temporary files"},
+		{1000, 100, ""},
 		{blocks, gib / 2 / bs, "warning: /tmp 98% full, 512 MB free (tmpfs, so it uses RAM); delete temporary files"},
 		{0, 0, ""},
 		{10, 11, ""},
