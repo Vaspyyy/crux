@@ -3,19 +3,29 @@ package main
 import "testing"
 
 func TestTmpLine(t *testing.T) {
-	const gib = 1 << 30
+	const gib, bs = 1 << 30, 4096
+	blocks := uint64(32 * gib / bs)
 	for _, c := range []struct {
 		blocks, avail uint64
 		want          string
 	}{
-		{32 * gib / 4096, 2 * gib / 4096, "warning: /tmp is 94% full, 2.0 GB free (tmpfs: its files are RAM); delete temporary files"},
-		{32 * gib / 4096, 4 * gib / 4096, ""},
+		{blocks, 2 * gib / bs, "warning: /tmp 94% full, 2.0 GB free (tmpfs, so it uses RAM); delete temporary files"},
+		{blocks, 4 * gib / bs, ""},
+		{1000, 96, ""}, // 90.4 % prints as 90 %: no warning
+		{1000, 94, "warning: /tmp 91% full, 0 MB free (tmpfs, so it uses RAM); delete temporary files"},
+		{blocks, gib / 2 / bs, "warning: /tmp 98% full, 512 MB free (tmpfs, so it uses RAM); delete temporary files"},
 		{0, 0, ""},
 		{10, 11, ""},
 	} {
-		if got := tmpLine(c.blocks, c.avail, 4096); got != c.want {
+		if got := tmpLine(c.blocks, c.avail, bs); got != c.want {
 			t.Errorf("tmpLine(%d, %d) = %q, want %q", c.blocks, c.avail, got, c.want)
 		}
+	}
+}
+
+func TestWarnLine(t *testing.T) {
+	if warnLine("", true) != "" || warnLine("w", false) != "w\n" || warnLine("w", true) != "\x1b[33mw\x1b[0m\n" {
+		t.Error("warnLine")
 	}
 	if got := tmpWarning("/does/not/exist"); got != "" {
 		t.Errorf("missing path: %q", got)

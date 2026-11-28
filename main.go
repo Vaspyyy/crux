@@ -206,7 +206,7 @@ func run(args []string) int {
 	digest.GoModule, digest.GoModuleDir = goModule(cwd)
 	digest.CargoNoFailFast = cargoNoFailFast(argv)
 	r := digest.Digest(lines, res.Exit)
-	rr := render.Run{Argv: argv, Exit: res.Exit, Signal: res.Signal, Duration: res.Duration, LogPath: logPath, Lines: lines, Warn: tmpWarning("/tmp")}
+	rr := render.Run{Argv: argv, Exit: res.Exit, Signal: res.Signal, Duration: res.Duration, LogPath: logPath, Lines: lines}
 	info, st := ctx.wait()
 	resolver := refs.New(cwd)
 	resolver.SetRepo(info)
@@ -253,7 +253,7 @@ func run(args []string) int {
 	body := render.Report(rr, r, ropts) // shows the marks the context: line names
 	resolver.Limit(refsAfterReport)
 	next := append(append(rerun, contextNext(r, resolver, st, room)...), plain...)
-	fmt.Print(contextLine(st.Line(), color) + body + nextLines(next, color))
+	fmt.Print(contextLine(st.Line(), color) + body + nextLines(next, color) + warnLine(tmpWarning("/tmp"), color))
 	return res.Exit
 }
 

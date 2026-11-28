@@ -293,25 +293,3 @@ func TestReserveComesOutOfTheBudget(t *testing.T) {
 		t.Errorf("listed %d errors", e)
 	}
 }
-
-func TestWarnLine(t *testing.T) {
-	const warn = "warning: /tmp is 94% full"
-	long := make([]string, 60)
-	for i := range long {
-		long[i] = fmt.Sprintf("line %d", i)
-	}
-	for _, lines := range [][]string{{"ok"}, long} {
-		out := Report(Run{Argv: []string{"x"}, Lines: lines, LogPath: "/l.log", Warn: warn}, digest.Digest(lines, 0), Options{Budget: 60})
-		if !strings.HasSuffix(strings.TrimRight(out, "\n"), "\n"+warn) {
-			t.Errorf("%d lines: the warning is not the last line:\n%s", len(lines), out)
-		}
-		out = Report(Run{Argv: []string{"x"}, Lines: lines, LogPath: "/l.log"}, digest.Digest(lines, 0), Options{Budget: 60})
-		if strings.Contains(out, "warning") {
-			t.Errorf("%d lines: a warning without one:\n%s", len(lines), out)
-		}
-	}
-	lines := long
-	if out := Report(Run{Argv: []string{"x"}, Lines: lines, Warn: warn}, digest.Digest(lines, 0), Options{Raw: true}); strings.Contains(out, "warning") {
-		t.Error("raw output got the warning")
-	}
-}

@@ -21,9 +21,6 @@ type Run struct {
 	Duration time.Duration
 	LogPath  string
 	Lines    []string // cleaned output
-	// Warn is a line printed after the log path, such as a nearly full
-	// tmpfs /tmp; "" prints nothing.
-	Warn string
 }
 
 type Options struct {
@@ -104,7 +101,6 @@ func Report(run Run, r *digest.Report, o Options) string {
 		for _, l := range r.Meaningful {
 			w.line("  %s", clip(l))
 		}
-		w.warn(run)
 		return w.b.String()
 	}
 
@@ -125,7 +121,6 @@ func Report(run Run, r *digest.Report, o Options) string {
 		for _, l := range r.Meaningful {
 			w.line("  %s", clip(l))
 		}
-		w.warn(run)
 		return w.b.String()
 	}
 
@@ -218,14 +213,6 @@ func (w *report) header(run Run, ok bool) {
 func (w *report) footer(run Run) {
 	if run.LogPath != "" {
 		w.line("\n%sfull log: %s%s", w.c.faint, run.LogPath, w.c.reset)
-	}
-	w.warn(run)
-}
-
-// warn prints the run's warning line, if it has one.
-func (w *report) warn(run Run) {
-	if run.Warn != "" {
-		w.line("%s%s%s", w.c.yellow, run.Warn, w.c.reset)
 	}
 }
 
