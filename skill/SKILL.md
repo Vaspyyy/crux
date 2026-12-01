@@ -24,6 +24,8 @@ tests: 400 passed, 2 failed
 full log: /home/you/.local/state/crux/logs/20261103-092646.120-4711-cargo-test.log
 ```
 
+When `/tmp` is a tmpfs more than 90 % full, the report's last line (after any `next:` lines) is `warning: /tmp 94% full, 2.0 GB free (tmpfs, so it uses RAM); delete temporary files`: delete your own temporary files before going on, since a full `/tmp` makes every program that writes temporary files fail.
+
 ## When to use it
 
 Use it for builds, test suites, type checkers, linters and scripts where you mainly need to know whether things passed and what failed: `crux cargo test`, `crux go test ./...`, `crux python3 -m pytest`, `crux npx tsc --noEmit`, `crux make`, `crux npm run build`.
