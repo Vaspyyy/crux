@@ -419,3 +419,43 @@ func TestCargoNoFailFastNote(t *testing.T) {
 		t.Errorf("with --no-fail-fast: notes %q", r.Notes)
 	}
 }
+
+func TestRigcDiagnostics(t *testing.T) {
+	lines := []string{
+		`{"err":"undef_value","file":"a.rig","span":[65,67],"line":4,"expected":"%value defined earlier in this fn","got":"%y"}`,
+		`{"err":"type_mismatch","file":"math.rig","span":[12,14],"line":9,"expected":"i64","got":"%x","got_type":"i32","hint":"%x has type i32; convert with sext.i64 or zext.i64"}`,
+		`{"contract":"require","fn":"sum_to","check":0}`,
+		`{"gpu_contract":"require","fn":"step","check":1,"gid":[2,0,0],"a":0,"b":1}`,
+		`{"err":"stack_smash","fn":"main","alloca":"%buf"}`,
+		`{"err":"open_failed","got":"missing.rig"}`,
+		`{"fns":[{"name":"main","addr":0,"size":16}]}`,
+		`{"err":"timeout","req":42}`,
+	}
+	r := Digest(lines, 1)
+	if !r.Structured {
+		t.Fatal("expected structured report")
+	}
+	if len(r.Errors) != 6 {
+		t.Fatalf("got %d errors, want 6:\n%s", len(r.Errors), dump(r))
+	}
+	d := dump(r)
+	for _, want := range []string{
+		"ERR undef_value: expected %value defined earlier in this fn, got %y @ a.rig:4",
+		"ERR type_mismatch: expected i64, got %x (i32) @ math.rig:9",
+		"| hint: %x has type i32; convert with sext.i64 or zext.i64",
+		"ERR contract require failed in sum_to (check 0) @ ",
+		"ERR gpu contract require failed in step (check 1, gid [2,0,0]) @ ",
+		"| operands: a=0, b=1",
+		"ERR stack_smash in main (alloca %buf) @ ",
+		"ERR open_failed: missing.rig @ ",
+	} {
+		if !strings.Contains(d, want) {
+			t.Errorf("missing %q in:\n%s", want, d)
+		}
+	}
+	for _, absent := range []string{"timeout", "fns"} {
+		if strings.Contains(d, absent) {
+			t.Errorf("should not treat %q JSON as rigc diagnostic:\n%s", absent, d)
+		}
+	}
+}

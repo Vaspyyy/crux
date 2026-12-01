@@ -55,7 +55,7 @@ crux execs the command directly, with no shell. Verified:
 - The budget is soft. The first error or failure always keeps its explanation and `in` line, and every error and failure gets a line (beyond 30, as many as fit); anything cut is announced as `… and N more errors not shown`.
 - `last lines:` the true end of the output, shown when nothing structured explains a failure. For successful non-test commands the output (or its end) is shown.
 - Unrecognised output of 20 lines or fewer is printed whole under the verdict line. Lines longer than 300 characters are clipped with `…[+N chars]`, keeping a location at the end of the line.
-- Recognised: cargo/rustc, go build/test/vet, pytest and Python tracebacks, tsc, gcc/clang, make, javac, eslint, Node errors, npm. Anything else falls back to error-looking lines plus the end of the output.
+- Recognised: cargo/rustc, go build/test/vet, pytest and Python tracebacks, tsc, gcc/clang, make, javac, eslint, Node errors, npm, rigc (JSON diagnostics and Rig contract/stack-smash failures). Anything else falls back to error-looking lines plus the end of the output.
 
 ## Getting more
 

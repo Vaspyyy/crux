@@ -132,7 +132,7 @@ Context never changes which errors, failures or warnings are listed: the `contex
 
 ## Recognised tools
 
-crux understands the output of cargo and rustc, `go build`, `go test` and `go vet`, pytest and Python tracebacks, the TypeScript compiler, gcc and clang (also through make and ninja), javac, eslint, Node.js errors and npm. Anything else falls back to error-looking lines plus the end of the output, which works reasonably for most tools.
+crux understands the output of cargo and rustc, `go build`, `go test` and `go vet`, pytest and Python tracebacks, the TypeScript compiler, gcc and clang (also through make and ninja), javac, eslint, Node.js errors, npm and `rigc` (structured JSON diagnostics and Rig contract/stack-smash failures). Anything else falls back to error-looking lines plus the end of the output, which works reasonably for most tools.
 
 ## For coding agents
 

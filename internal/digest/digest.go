@@ -121,6 +121,7 @@ var extractors = []extractor{
 	gccStyle, javacError, javacSummary,
 	eslint,
 	pyTraceback, nodeError,
+	rigcDiag,
 	makeError, npmError,
 }
 

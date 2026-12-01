@@ -227,3 +227,36 @@ func TestLimit(t *testing.T) {
 		t.Errorf("with room for the package's tests: %q", l)
 	}
 }
+
+func TestRigcReportRef(t *testing.T) {
+	dir := t.TempDir()
+	src := strings.Join([]string{
+		`fn clamp(%x: i32) -> i64`,
+		`  effects [pure]`,
+		`{`,
+		`entry:`,
+		`  %y: i64 = add.i64 %x, 1:i64`,
+		`  ret %y`,
+		`}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "math.rig"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lines := []string{
+		`{"err":"type_mismatch","file":"math.rig","span":[48,50],"line":5,"expected":"i64","got":"%x","got_type":"i32","hint":"%x has type i32; convert with sext.i64 or zext.i64"}`,
+	}
+	rep := digest.Digest(lines, 1)
+	r := New(dir)
+	out := render.Report(render.Run{Argv: []string{"rigc", "math.rig", "-o", "out"}, Exit: 1, Lines: lines}, rep,
+		render.Options{Budget: 60, Refs: r.Lines})
+	want := `FAILED  rigc math.rig -o out  (exit 1, 0ms, 1 line of output)
+
+1 error:
+  math.rig:5  type_mismatch: expected i64, got %x (i32)
+    in math.rig:clamp
+    hint: %x has type i32; convert with sext.i64 or zext.i64
+`
+	if out != want {
+		t.Errorf("got:\n%s\nwant:\n%s", out, want)
+	}
+}
