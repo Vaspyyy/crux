@@ -119,6 +119,8 @@ next: seek internal/files/files_test.go:TestList         the failed test's defin
 
 Context never changes which errors, failures or warnings are listed: the `context:` line and context's suggestions come on top of the budget. The wording follows what's known: `in` means the line lies inside the symbol, "mentions" that the name appears in the text, "failed" and "reruns the 1 failed test" that the test ran and failed. crux never says that a test covers code, since it has no coverage data.
 
+When `/tmp` is a tmpfs more than 90 % full (Linux), the text report ends with one more line, after any `next:` lines: `warning: /tmp 94% full, 2.0 GB free (tmpfs, so it uses RAM); delete temporary files`. A tmpfs holds RAM, and when it is full every program that writes temporary files fails. `-r` and `--json` output never carry it.
+
 `--no-context` (or `PRISM_NO_CONTEXT=1`) reads and records nothing, and the report is the same minus the marks, the `context:` line and context's suggestions. Context costs about one `git status`, which runs while the command does, so only commands faster than that wait for it. After the report, the suggestions and the record add a few milliseconds at most.
 
 ## JSON

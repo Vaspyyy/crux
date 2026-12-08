@@ -253,7 +253,7 @@ func run(args []string) int {
 	body := render.Report(rr, r, ropts) // shows the marks the context: line names
 	resolver.Limit(refsAfterReport)
 	next := append(append(rerun, contextNext(r, resolver, st, room)...), plain...)
-	fmt.Print(contextLine(st.Line(), color) + body + nextLines(next, color))
+	fmt.Print(contextLine(st.Line(), color) + body + nextLines(next, color) + warnLine(tmpWarning("/tmp"), color))
 	return res.Exit
 }
 
