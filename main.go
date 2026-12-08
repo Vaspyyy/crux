@@ -25,7 +25,7 @@ import (
 	"github.com/Vaspyyy/crux/internal/runner"
 )
 
-const version = "0.8.0"
+const version = "0.8.1"
 
 type opts struct {
 	budget     int
